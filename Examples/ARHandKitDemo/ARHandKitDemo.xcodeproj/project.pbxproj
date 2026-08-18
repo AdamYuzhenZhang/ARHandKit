@@ -7,11 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A0BED33C55B38CB0C988ECED /* Pods_ARHandKitDemo.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ED6552F00727965E61DC17E7 /* Pods_ARHandKitDemo.framework */; };
 		A10000030000000000000001 /* ARHandKit in Frameworks */ = {isa = PBXBuildFile; productRef = A10000020000000000000001 /* ARHandKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		973E8BC4C8DD1A6E5895EE6E /* Pods-ARHandKitDemo.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ARHandKitDemo.release.xcconfig"; path = "Target Support Files/Pods-ARHandKitDemo/Pods-ARHandKitDemo.release.xcconfig"; sourceTree = "<group>"; };
+		DD83411C9A3D5E8D47088CDE /* Pods-ARHandKitDemo.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ARHandKitDemo.debug.xcconfig"; path = "Target Support Files/Pods-ARHandKitDemo/Pods-ARHandKitDemo.debug.xcconfig"; sourceTree = "<group>"; };
 		E0945E2530313DAC00419D29 /* ARHandKitDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ARHandKitDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		ED6552F00727965E61DC17E7 /* Pods_ARHandKitDemo.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ARHandKitDemo.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -25,18 +29,40 @@
 /* Begin PBXFrameworksBuildPhase section */
 		E0945E2230313DAC00419D29 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 				A10000030000000000000001 /* ARHandKit in Frameworks */,
+				A0BED33C55B38CB0C988ECED /* Pods_ARHandKitDemo.framework in Frameworks */,
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		44C371AA5C890E74C57A8F71 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				ED6552F00727965E61DC17E7 /* Pods_ARHandKitDemo.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		85B1E1129C4F248C175BDF4E /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				DD83411C9A3D5E8D47088CDE /* Pods-ARHandKitDemo.debug.xcconfig */,
+				973E8BC4C8DD1A6E5895EE6E /* Pods-ARHandKitDemo.release.xcconfig */,
+			);
+			path = Pods;
+			sourceTree = "<group>";
+		};
 		E0945E1C30313DAC00419D29 = {
 			isa = PBXGroup;
 			children = (
 				E0945E2730313DAC00419D29 /* ARHandKitDemo */,
 				E0945E2630313DAC00419D29 /* Products */,
+				85B1E1129C4F248C175BDF4E /* Pods */,
+				44C371AA5C890E74C57A8F71 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -55,11 +81,14 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = E0945E3030313DAE00419D29 /* Build configuration list for PBXNativeTarget "ARHandKitDemo" */;
 			buildPhases = (
+				3394157C53F91339EC29D3F7 /* [CP] Check Pods Manifest.lock */,
 				E0945E2130313DAC00419D29 /* Sources */,
 				E0945E2230313DAC00419D29 /* Frameworks */,
 				E0945E2330313DAC00419D29 /* Resources */,
 			);
 			buildRules = (
+			);
+			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
 				E0945E2730313DAC00419D29 /* ARHandKitDemo */,
@@ -96,11 +125,11 @@
 			);
 			mainGroup = E0945E1C30313DAC00419D29;
 			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 77;
-			productRefGroup = E0945E2630313DAC00419D29 /* Products */;
 			packageReferences = (
 				A10000010000000000000001 /* XCLocalSwiftPackageReference "../.." */,
 			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E0945E2630313DAC00419D29 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -112,21 +141,50 @@
 /* Begin PBXResourcesBuildPhase section */
 		E0945E2330313DAC00419D29 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		3394157C53F91339EC29D3F7 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-ARHandKitDemo-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		E0945E2130313DAC00419D29 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		E0945E2E30313DAE00419D29 /* Debug configuration for PBXProject "ARHandKitDemo" */ = {
+		E0945E2E30313DAE00419D29 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -161,7 +219,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = JWRLR8NUM7;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -190,7 +247,7 @@
 			};
 			name = Debug;
 		};
-		E0945E2F30313DAE00419D29 /* Release configuration for PBXProject "ARHandKitDemo" */ = {
+		E0945E2F30313DAE00419D29 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -225,7 +282,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = JWRLR8NUM7;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -247,14 +303,14 @@
 			};
 			name = Release;
 		};
-		E0945E3130313DAE00419D29 /* Debug configuration for PBXNativeTarget "ARHandKitDemo" */ = {
+		E0945E3130313DAE00419D29 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = DD83411C9A3D5E8D47088CDE /* Pods-ARHandKitDemo.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = JWRLR8NUM7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "ARHandKitDemo uses the camera and LiDAR sensor to locate hand landmarks in augmented reality.";
@@ -268,7 +324,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.adam.ARHandKitDemo;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.ARHandKitDemo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -280,14 +336,14 @@
 			};
 			name = Debug;
 		};
-		E0945E3230313DAE00419D29 /* Release configuration for PBXNativeTarget "ARHandKitDemo" */ = {
+		E0945E3230313DAE00419D29 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 973E8BC4C8DD1A6E5895EE6E /* Pods-ARHandKitDemo.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = JWRLR8NUM7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "ARHandKitDemo uses the camera and LiDAR sensor to locate hand landmarks in augmented reality.";
@@ -301,7 +357,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.adam.ARHandKitDemo;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.ARHandKitDemo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -319,17 +375,19 @@
 		E0945E2030313DAC00419D29 /* Build configuration list for PBXProject "ARHandKitDemo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				E0945E2E30313DAE00419D29 /* Debug configuration for PBXProject "ARHandKitDemo" */,
-				E0945E2F30313DAE00419D29 /* Release configuration for PBXProject "ARHandKitDemo" */,
+				E0945E2E30313DAE00419D29 /* Debug */,
+				E0945E2F30313DAE00419D29 /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		E0945E3030313DAE00419D29 /* Build configuration list for PBXNativeTarget "ARHandKitDemo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				E0945E3130313DAE00419D29 /* Debug configuration for PBXNativeTarget "ARHandKitDemo" */,
-				E0945E3230313DAE00419D29 /* Release configuration for PBXNativeTarget "ARHandKitDemo" */,
+				E0945E3130313DAE00419D29 /* Debug */,
+				E0945E3230313DAE00419D29 /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
@@ -350,5 +408,4 @@
 /* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = E0945E1D30313DAC00419D29 /* Project object */;
-	validationLevel = 1;
 }

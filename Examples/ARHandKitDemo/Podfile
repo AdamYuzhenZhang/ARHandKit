@@ -1,0 +1,11 @@
+platform :ios, '17.0'
+
+project 'ARHandKitDemo.xcodeproj'
+
+target 'ARHandKitDemo' do
+  use_frameworks!
+
+  # MediaPipe is intentionally a demo-only experiment. ARHandKit itself stays
+  # a dependency-free Swift package built on Apple frameworks.
+  pod 'MediaPipeTasksVision'
+end

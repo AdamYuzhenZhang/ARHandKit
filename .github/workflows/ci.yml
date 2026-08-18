@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run package tests
+        run: >-
+          xcodebuild
+          -scheme ARHandKit
+          -destination 'platform=iOS Simulator,name=iPhone 16 Pro'
+          test

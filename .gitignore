@@ -3,6 +3,9 @@
 /Packages
 xcuserdata/
 DerivedData/
+Examples/ARHandKitDemo/Pods/
+Examples/ARHandKitDemo/ARHandKitDemo.xcworkspace/
+Examples/ARHandKitDemo/ARHandKitDemo/Models/*.task
 .swiftpm/configuration/registries.json
 .swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
 .netrc
