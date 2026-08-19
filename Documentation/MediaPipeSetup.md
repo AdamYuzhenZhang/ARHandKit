@@ -61,7 +61,7 @@ let mediaPipeConfiguration = ARHandMediaPipeConfiguration(
     minimumDetectionConfidence: 0.5,
     minimumPresenceConfidence: 0.5,
     minimumTrackingConfidence: 0.5,
-    depthSource: .smoothedSceneDepth,
+    depthSource: .personSegmentationWithDepth,
     humanStencil: .init(
         neighborhoodRadius: 5,
         foregroundDepthBand: 0.10
@@ -88,7 +88,7 @@ let choice: ARHandTrackingProviderConfiguration = useMediaPipe
     : .vision(
         .init(
             maximumHandCount: 2,
-            depthSource: .smoothedSceneDepth
+            depthSource: .personSegmentationWithDepth
         )
     )
 
@@ -110,8 +110,11 @@ implementation.
 
 ## 3. Run the AR session and consume universal results
 
-Both providers require ARKit world tracking, the selected depth semantic, and
-person segmentation:
+Both providers require ARKit world tracking and the selected depth semantics.
+LiDAR sources also enable person segmentation;
+`.personSegmentationWithDepth` uses Apple's semantic of the same name, which
+supplies already-segmented person depth without requiring a separate retained
+mask:
 
 ```swift
 let session = ARSession()
@@ -142,6 +145,16 @@ provider.submit(
 
 Call `finish()` when the owning session ends.
 
+For most applications, construct either provider configuration with
+`depthSource: .personSegmentationWithDepth`. It is ARHandKit's default because
+ARKit has already limited its depth product to person pixels, allowing
+ARHandKit to skip a redundant mask copy and gate. ARKit uses its scene-depth
+capability on LiDAR devices and its camera-based estimate on other supported
+devices; the framework does not expose an implementation override. The
+reference adapter receives the same `ARHandDepthFrame` shape and runs the same
+sampler and reprojection code, but the frame's confidence map and separate
+person mask are `nil`.
+
 ## Alignment
 
 The reference provider preserves MediaPipe's coherent model geometry, fits it
@@ -153,7 +166,8 @@ mode because visible skin depth does not represent anatomical joint centers.
 MediaPipe live-stream inference is asynchronous and ignores new input while it
 is busy. The reference provider uses monotonically increasing AR timestamps and
 a bounded source-frame cache so every returned pose is paired with its own
-camera intrinsics, depth, person mask, and camera-to-world transform.
+camera intrinsics, depth, source-required person mask, and camera-to-world
+transform. Person depth itself does not require a separate mask.
 
 ## Privacy and third-party components
 

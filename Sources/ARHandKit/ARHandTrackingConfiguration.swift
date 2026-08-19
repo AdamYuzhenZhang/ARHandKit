@@ -8,15 +8,19 @@ public enum ARHandDepthSource: String, Sendable, CaseIterable {
 
     /// ARKit's temporally smoothed depth estimate.
     case smoothedSceneDepth
+
+    /// Depth for person pixels produced by ARKit's people-occlusion pipeline.
+    /// This source works without LiDAR and doesn't provide confidence data.
+    case personSegmentationWithDepth
 }
 
-/// Tuning values for ARHandKit's person-masked neighborhood sampler.
+/// Tuning values for ARHandKit's local person-depth sampler.
 public struct ARHandHumanStencilConfiguration: Sendable, Equatable {
     /// Radius, in depth-map pixels, sampled around each Vision landmark.
     /// A value of 5 examines an 11-by-11 neighborhood.
     public let neighborhoodRadius: Int
 
-    /// Masked samples this far behind the nearest valid depth are averaged.
+    /// Valid samples this far behind the nearest depth are averaged.
     public let foregroundDepthBand: Float
 
     public init(
@@ -34,15 +38,15 @@ public struct ARHandVisionConfiguration: Sendable, Equatable {
     /// Vision currently accepts values from 1 through 6.
     public let maximumHandCount: Int
 
-    /// The scene-depth stream sampled beneath Vision landmarks.
+    /// The depth stream sampled beneath Vision landmarks.
     public let depthSource: ARHandDepthSource
 
-    /// Settings for the single-frame human-stencil depth estimator.
+    /// Settings for the single-frame person-depth estimator.
     public let humanStencil: ARHandHumanStencilConfiguration
 
     public init(
         maximumHandCount: Int = 1,
-        depthSource: ARHandDepthSource = .smoothedSceneDepth,
+        depthSource: ARHandDepthSource = .personSegmentationWithDepth,
         humanStencil: ARHandHumanStencilConfiguration = .init()
     ) {
         self.maximumHandCount = min(max(maximumHandCount, 1), 6)
@@ -50,8 +54,8 @@ public struct ARHandVisionConfiguration: Sendable, Equatable {
         self.humanStencil = humanStencil
     }
 
-    /// Creates a world-tracking configuration with depth and person
-    /// segmentation enabled. Both are required by the primary projection path.
+    /// Creates a world-tracking configuration with the selected depth source
+    /// and its required person segmentation semantics enabled.
     public func makeARWorldTrackingConfiguration()
         throws -> ARWorldTrackingConfiguration
     {
@@ -59,10 +63,7 @@ public struct ARHandVisionConfiguration: Sendable, Equatable {
             throw ARHandKitError.worldTrackingUnavailable
         }
 
-        let requiredSemantics: ARConfiguration.FrameSemantics = [
-            depthSource.frameSemantic,
-            .personSegmentation,
-        ]
+        let requiredSemantics = depthSource.requiredFrameSemantics
         guard ARWorldTrackingConfiguration.supportsFrameSemantics(
             requiredSemantics
         ) else {
@@ -92,7 +93,7 @@ public struct ARHandMediaPipeConfiguration: Sendable, Equatable {
         minimumDetectionConfidence: Float = 0.5,
         minimumPresenceConfidence: Float = 0.5,
         minimumTrackingConfidence: Float = 0.5,
-        depthSource: ARHandDepthSource = .smoothedSceneDepth,
+        depthSource: ARHandDepthSource = .personSegmentationWithDepth,
         humanStencil: ARHandHumanStencilConfiguration = .init(),
         sourceFrameCacheCapacity: Int = 8
     ) {
@@ -186,20 +187,41 @@ public enum ARHandKitError: Error, LocalizedError, Sendable, Equatable {
         case .worldTrackingUnavailable:
             "ARKit world tracking is unavailable on this device."
         case .humanStencilUnavailable(let source):
-            "The selected \(source.displayName) and person segmentation "
-                + "combination is unavailable. ARHandKit requires a "
-                + "LiDAR-capable device with person segmentation support."
+            "The selected \(source.displayName) source is unavailable on "
+                + "this device. \(source.availabilityRequirement)"
         }
     }
 }
 
 extension ARHandDepthSource {
-    var frameSemantic: ARConfiguration.FrameSemantics {
+    /// Whether ARHandKit must apply a separate ARKit person-segmentation mask
+    /// before sampling this depth source.
+    var requiresSeparatePersonSegmentationMask: Bool {
+        switch self {
+        case .sceneDepth, .smoothedSceneDepth:
+            true
+        case .personSegmentationWithDepth:
+            false
+        }
+    }
+
+    var requiredFrameSemantics: ARConfiguration.FrameSemantics {
         switch self {
         case .sceneDepth:
-            .sceneDepth
+            [.sceneDepth, .personSegmentation]
         case .smoothedSceneDepth:
-            .smoothedSceneDepth
+            [.smoothedSceneDepth, .personSegmentation]
+        case .personSegmentationWithDepth:
+            .personSegmentationWithDepth
+        }
+    }
+
+    fileprivate var availabilityRequirement: String {
+        switch self {
+        case .sceneDepth, .smoothedSceneDepth:
+            "This source requires LiDAR and person segmentation support."
+        case .personSegmentationWithDepth:
+            "This source requires ARKit person segmentation with depth."
         }
     }
 
@@ -207,9 +229,21 @@ extension ARHandDepthSource {
     public var displayName: String {
         switch self {
         case .sceneDepth:
-            "scene depth"
+            "raw LiDAR scene depth"
         case .smoothedSceneDepth:
-            "smoothed scene depth"
+            "smoothed LiDAR scene depth"
+        case .personSegmentationWithDepth:
+            "person segmentation with depth"
+        }
+    }
+
+    /// Whether ARKit supplies categorical confidence alongside this source.
+    public var providesConfidenceMap: Bool {
+        switch self {
+        case .sceneDepth, .smoothedSceneDepth:
+            true
+        case .personSegmentationWithDepth:
+            false
         }
     }
 }

@@ -1,7 +1,8 @@
 import simd
 
-/// Samples ARKit scene depth through the person segmentation mask without
-/// requiring landmarks to originate from Vision.
+/// Samples the selected ARKit person depth without requiring landmarks to
+/// originate from Vision. LiDAR sources use a separate person mask; Person
+/// mode is already masked by ARKit.
 public enum ARHandHumanStencilDepthSampler {
     /// Samples a point expressed in the native, upper-left-origin AR camera
     /// image. Both components must be in `0...1`.
@@ -73,8 +74,8 @@ public enum ARHandHumanStencilDepthSampler {
     }
 }
 
-/// Projects Vision landmarks with environment depth selected inside ARKit's
-/// person-segmentation mask. Every frame is processed independently.
+/// Projects Vision landmarks with source-appropriate person depth. Every
+/// frame is processed independently.
 enum ARHandHumanStencilProjector {
     static func project(
         hands: [ARHandPoseObservation],
@@ -144,9 +145,10 @@ struct ARHandDepthSelection: Sendable, Equatable {
     let spreadInMeters: Float
 }
 
-/// The sampling rule used by realtimehand: inside a local neighborhood, keep
-/// only person-mask pixels, find the nearest valid environment depth, and
-/// average masked samples within a configurable foreground band behind it.
+/// Inside a local neighborhood, keep valid person-depth pixels, find the
+/// nearest depth, and average samples within a configurable foreground band.
+/// LiDAR sources are gated by a separate person mask; Person mode directly
+/// consumes ARKit's already-segmented depth.
 enum ARHandHumanStencilSampler {
     private struct Sample {
         let depth: Float
@@ -159,7 +161,16 @@ enum ARHandHumanStencilSampler {
         depthFrame: ARHandDepthFrame,
         configuration: ARHandHumanStencilConfiguration
     ) -> ARHandDepthSelection? {
-        guard let mask = depthFrame.personSegmentationMask else { return nil }
+        let mask: ARHandSegmentationMask?
+        if depthFrame.source.requiresSeparatePersonSegmentationMask {
+            guard let personMask = depthFrame.personSegmentationMask else {
+                return nil
+            }
+            mask = personMask
+        } else {
+            mask = nil
+        }
+
         let radius = configuration.neighborhoodRadius
         var samples: [Sample] = []
         samples.reserveCapacity((radius * 2 + 1) * (radius * 2 + 1))
@@ -167,11 +178,16 @@ enum ARHandHumanStencilSampler {
         for y in (center.y - radius)...(center.y + radius) {
             for x in (center.x - radius)...(center.x + radius) {
                 let pixel = ARHandPixelCoordinate(x: x, y: y)
-                guard containsPerson(
-                    at: pixel,
-                    depthSize: depthFrame.depthMap.size,
-                    mask: mask
-                ), let depth = depthFrame.depthMap.distanceInMeters(
+                if let mask,
+                   !containsPerson(
+                       at: pixel,
+                       depthSize: depthFrame.depthMap.size,
+                       mask: mask
+                   ) {
+                    continue
+                }
+
+                guard let depth = depthFrame.depthMap.distanceInMeters(
                     x: x,
                     y: y
                 ) else {

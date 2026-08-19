@@ -39,7 +39,7 @@ public final class ARHandVisionProvider: ARHandTrackingProvider, Sendable {
 
     /// Submits an AR frame for asynchronous Vision processing.
     ///
-    /// The method copies frame metadata and the selected depth maps
+    /// The method copies frame metadata and the selected depth data
     /// immediately. The host may continue rendering and does not need to
     /// retain the `ARFrame`.
     public func submit(
@@ -131,7 +131,7 @@ private actor ARHandVisionProviderState {
 
         let projectedHands: [ARHandPose3D]
         if let depthFrame = input.depthFrame,
-           depthFrame.personSegmentationMask != nil {
+           depthFrame.isReadyForPersonDepthSampling {
             projectedHands = ARHandHumanStencilProjector.project(
                 hands: result.hands,
                 frame: input.metadata,

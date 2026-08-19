@@ -26,9 +26,9 @@ public struct ARHandFrameSnapshot: Sendable {
         depthSource: ARHandDepthSource
     ) {
         let depthData = Self.depthData(from: frame, source: depthSource)
-        let segmentationMask = frame.segmentationBuffer.flatMap(
-            Self.copySegmentationMask
-        )
+        let segmentationMask = depthSource.requiresSeparatePersonSegmentationMask
+            ? frame.segmentationBuffer.flatMap(Self.copySegmentationMask)
+            : nil
 
         depthFrame = depthData.flatMap {
             Self.makeDepthFrame(
@@ -62,17 +62,21 @@ public struct ARHandFrameSnapshot: Sendable {
     private static func depthData(
         from frame: ARFrame,
         source: ARHandDepthSource
-    ) -> ARDepthData? {
+    ) -> SelectedDepthData? {
         switch source {
         case .sceneDepth:
-            frame.sceneDepth
+            frame.sceneDepth.map(SelectedDepthData.init)
         case .smoothedSceneDepth:
-            frame.smoothedSceneDepth
+            frame.smoothedSceneDepth.map(SelectedDepthData.init)
+        case .personSegmentationWithDepth:
+            frame.estimatedDepthData.map {
+                SelectedDepthData(depthMap: $0, confidenceMap: nil)
+            }
         }
     }
 
     private static func makeDepthMetadata(
-        from depthData: ARDepthData,
+        from depthData: SelectedDepthData,
         source: ARHandDepthSource,
         segmentationMask: ARHandSegmentationMask?
     ) -> ARHandDepthMetadata {
@@ -93,7 +97,7 @@ public struct ARHandFrameSnapshot: Sendable {
     }
 
     private static func makeDepthFrame(
-        from depthData: ARDepthData,
+        from depthData: SelectedDepthData,
         source: ARHandDepthSource,
         segmentationMask: ARHandSegmentationMask?
     ) -> ARHandDepthFrame? {
@@ -107,6 +111,21 @@ public struct ARHandFrameSnapshot: Sendable {
             confidenceMap: depthData.confidenceMap.flatMap(copyConfidenceMap),
             personSegmentationMask: segmentationMask
         )
+    }
+
+    private struct SelectedDepthData {
+        let depthMap: CVPixelBuffer
+        let confidenceMap: CVPixelBuffer?
+
+        init(depthMap: CVPixelBuffer, confidenceMap: CVPixelBuffer?) {
+            self.depthMap = depthMap
+            self.confidenceMap = confidenceMap
+        }
+
+        init(_ depthData: ARDepthData) {
+            depthMap = depthData.depthMap
+            confidenceMap = depthData.confidenceMap
+        }
     }
 
     private static func copyDepthMap(

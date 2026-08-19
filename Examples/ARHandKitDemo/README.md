@@ -1,9 +1,9 @@
 # ARHandKitDemo
 
-The demo can run either ARHandKit's native Vision + LiDAR provider or the
-optional synchronized MediaPipe + ARKit provider. Both publish the same
-`ARHandTrackingResult`; provider-specific frames remain available only for the
-diagnostic overlays.
+The demo can run either ARHandKit's native Vision provider or the optional
+synchronized MediaPipe provider. Both can use LiDAR scene depth or ARKit's
+person segmentation with depth and publish the same `ARHandTrackingResult`;
+provider-specific frames remain available only for diagnostic overlays.
 
 ## Open and run
 
@@ -24,6 +24,23 @@ Always open `ARHandKitDemo.xcworkspace`, not the `.xcodeproj`, after installing
 the pods. Choose a physical iPhone target, build the app, and select
 **MediaPipe** in the Tracker control.
 
+Use the **Depth source** control to select Apple's three relevant paths:
+**Raw LiDAR** (`sceneDepth`), **Smooth LiDAR** (`smoothedSceneDepth`), or
+**Person** (`personSegmentationWithDepth`). Changing this control recreates the
+demo's immutable provider and restarts its AR session.
+
+**Person** is the default and recommended choice for this hand-tracking
+pipeline. It supplies already-segmented person depth, so ARHandKit samples it
+directly without copying or reapplying a separate mask. On LiDAR phones, ARKit
+automatically uses its scene-depth capability alongside
+people occlusion; on supported non-LiDAR phones, it estimates person depth from
+the camera. ARKit does not expose a switch to force either implementation.
+
+In Vision mode, select **Depth** under Camera data to visualize the chosen map.
+Person segmentation with depth has no confidence map, so the Confidence option
+is hidden for that source. The Person-mask view is also hidden because that
+source does not retain a redundant standalone mask.
+
 The MediaPipe view displays:
 
 - its 21 normalized image landmarks over the camera;
@@ -35,7 +52,7 @@ The MediaPipe view displays:
   its matched stencil depth, cyan is deeper, red is closer to the camera, and
   orange has no valid stencil sample;
 - its complete local 3D geometry aligned and rendered in ARKit world space; and
-- exact-frame matching, delivery delay, depth/person-mask availability, stencil
+- exact-frame matching, delivery delay, depth/mask availability, stencil
   sample counts, pixel/depth residuals, fitted scale and center, and inference
   round-trip time in the Details panel.
 
@@ -69,9 +86,11 @@ smoothing, stable hand IDs, or anatomical per-joint orientation transforms.
 
 MediaPipe live-stream results arrive asynchronously. For every accepted
 MediaPipe input, the demo deep-copies the same AR frame's selected depth map,
-confidence map, person mask, intrinsics, camera transform, and timestamp into a
-small bounded cache. The callback looks up that exact timestamp and samples
-Human Stencil depth from the matched snapshot—not from the newest AR frame.
+optional confidence map, source-required person mask, intrinsics, camera
+transform, and timestamp into a small bounded cache. Person depth needs no
+separate mask. The callback looks up that exact
+timestamp and samples Human Stencil depth from the matched snapshot—not from
+the newest AR frame.
 
 The Details panel distinguishes:
 

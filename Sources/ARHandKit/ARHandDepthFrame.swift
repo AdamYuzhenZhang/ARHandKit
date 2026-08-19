@@ -1,4 +1,4 @@
-/// A copy of the scene-depth data associated with one submitted AR frame.
+/// A copy of the selected depth data associated with one submitted AR frame.
 ///
 /// ARHandKit copies the pixel-buffer contents before processing the frame so
 /// the depth, confidence, camera metadata, and Vision observations published
@@ -8,7 +8,10 @@ public struct ARHandDepthFrame: Sendable {
     public let source: ARHandDepthSource
     public let depthMap: ARHandDepthMap
     public let confidenceMap: ARHandConfidenceMap?
-    /// ARKit's person-segmentation mask from the same submitted frame.
+    /// A separate ARKit person-segmentation mask from the same submitted
+    /// frame. ARHandKit retains this for LiDAR depth sources. It is `nil` for
+    /// `.personSegmentationWithDepth`, whose valid depth is already limited to
+    /// person pixels by ARKit.
     public let personSegmentationMask: ARHandSegmentationMask?
 
     public init(
@@ -21,6 +24,13 @@ public struct ARHandDepthFrame: Sendable {
         self.depthMap = depthMap
         self.confidenceMap = confidenceMap
         self.personSegmentationMask = personSegmentationMask
+    }
+}
+
+extension ARHandDepthFrame {
+    var isReadyForPersonDepthSampling: Bool {
+        !source.requiresSeparatePersonSegmentationMask
+            || personSegmentationMask != nil
     }
 }
 
@@ -50,7 +60,7 @@ public struct ARHandSegmentationMask: Sendable, Equatable {
     }
 }
 
-/// Scene-depth distances in meters, stored in native row-major pixel order.
+/// Camera-depth distances in meters, stored in native row-major pixel order.
 public struct ARHandDepthMap: Sendable, Equatable {
     public let size: ARHandPixelSize
     public let values: [Float]

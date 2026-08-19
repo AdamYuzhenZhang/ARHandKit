@@ -5,13 +5,39 @@ import SwiftUI
 import simd
 
 struct ContentView: View {
-    @StateObject private var model = DemoModel()
+    @State private var depthSource: ARHandDepthSource =
+        .personSegmentationWithDepth
+
+    var body: some View {
+        DemoContentView(depthSource: $depthSource)
+            // The package configuration and providers are intentionally
+            // immutable. Recreate this demo experience when its depth source
+            // changes so the session and frame consumer stay in sync.
+            .id(depthSource)
+    }
+}
+
+private struct DemoContentView: View {
+    @Binding private var depthSource: ARHandDepthSource
+    @StateObject private var model: DemoModel
     @State private var previewMode: CameraPreviewMode = .fit
     @State private var cameraDataMode: CameraDataMode = .rgb
     @State private var trackingDisplayMode: TrackingDisplayMode = .both
     @State private var showsHandOcclusion = false
     @State private var showsMediaPipeWorldInset = true
     @State private var showsDiagnostics = false
+
+    init(depthSource: Binding<ARHandDepthSource>) {
+        _depthSource = depthSource
+        _model = StateObject(
+            wrappedValue: DemoModel(
+                configuration: .init(
+                    maximumHandCount: 2,
+                    depthSource: depthSource.wrappedValue
+                )
+            )
+        )
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -135,9 +161,18 @@ struct ContentView: View {
             }
             .pickerStyle(.segmented)
 
+            Picker("Depth source", selection: depthSourceSelection) {
+                ForEach(ARHandDepthSource.allCases, id: \.self) { source in
+                    Text(source.demoTitle)
+                        .tag(source)
+                        .disabled(!model.support.supports(source))
+                }
+            }
+            .pickerStyle(.segmented)
+
             if model.trackingBackend == .vision {
                 Picker("Camera data", selection: $cameraDataMode) {
-                    ForEach(CameraDataMode.allCases) { mode in
+                    ForEach(availableCameraDataModes) { mode in
                         Text(mode.title).tag(mode)
                     }
                 }
@@ -194,6 +229,37 @@ struct ContentView: View {
         }
         .padding(10)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var availableCameraDataModes: [CameraDataMode] {
+        CameraDataMode.allCases.filter {
+            switch $0 {
+            case .confidence:
+                model.configuration.depthSource.providesConfidenceMap
+            case .personMask:
+                model.configuration.depthSource
+                    != .personSegmentationWithDepth
+            case .rgb, .depth:
+                true
+            }
+        }
+    }
+
+    private var depthSourceSelection: Binding<ARHandDepthSource> {
+        Binding(
+            get: { depthSource },
+            set: { source in
+                if cameraDataMode == .confidence,
+                   !source.providesConfidenceMap {
+                    cameraDataMode = .depth
+                }
+                if cameraDataMode == .personMask,
+                   source == .personSegmentationWithDepth {
+                    cameraDataMode = .depth
+                }
+                depthSource = source
+            }
+        )
     }
 
     @ViewBuilder
@@ -303,6 +369,12 @@ struct ContentView: View {
                 value: availability(model.support.supportsSmoothedSceneDepth)
             )
             DiagnosticRow(
+                title: "Person segmentation with depth",
+                value: availability(
+                    model.support.supportsPersonSegmentationWithDepth
+                )
+            )
+            DiagnosticRow(
                 title: "Person segmentation",
                 value: availability(model.support.supportsPersonSegmentation)
             )
@@ -343,9 +415,11 @@ struct ContentView: View {
                 )
                 DiagnosticRow(
                     title: "Person mask",
-                    value: update.frame.depth?.personSegmentationMaskSize.map(
-                        sizeDescription
-                    ) ?? "Waiting"
+                    value: personMaskDescription(
+                        source: update.frame.depth?.source,
+                        size: update.frame.depth?.personSegmentationMaskSize,
+                        unavailable: "Waiting"
+                    )
                 )
                 DiagnosticRow(
                     title: "Vision",
@@ -377,7 +451,7 @@ struct ContentView: View {
             } else {
                 Text(
                     "Point the rear camera at a hand to verify Vision. "
-                        + "A LiDAR-capable device is required for scene depth."
+                        + "Select a depth source supported by this device."
                 )
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -467,9 +541,11 @@ struct ContentView: View {
                 )
                 DiagnosticRow(
                     title: "Person mask",
-                    value: source.depthFrame?.personSegmentationMask.map {
-                        sizeDescription($0.size)
-                    } ?? "Unavailable"
+                    value: personMaskDescription(
+                        source: source.depthFrame?.source,
+                        size: source.depthFrame?.personSegmentationMask?.size,
+                        unavailable: "Unavailable"
+                    )
                 )
                 DiagnosticRow(
                     title: "Stencil samples",
@@ -547,9 +623,9 @@ struct ContentView: View {
     private var headerSubtitle: String {
         switch model.trackingBackend {
         case .vision:
-            "LiDAR-projected 3D hand joints"
+            "3D hand joints from \(model.configuration.depthSource.displayName)"
         case .mediaPipe:
-            "MediaPipe geometry aligned into ARKit world space"
+            "MediaPipe + \(model.configuration.depthSource.displayName)"
         }
     }
 
@@ -613,6 +689,18 @@ struct ContentView: View {
 
     private func sizeDescription(_ size: ARHandPixelSize) -> String {
         "\(size.width) × \(size.height)"
+    }
+
+    private func personMaskDescription(
+        source: ARHandDepthSource?,
+        size: ARHandPixelSize?,
+        unavailable: String
+    ) -> String {
+        guard let source else { return unavailable }
+        if source == .personSegmentationWithDepth {
+            return "Built into person depth"
+        }
+        return size.map(sizeDescription) ?? unavailable
     }
 
     private func cameraPositionDescription(_ transform: simd_float4x4) -> String {
@@ -927,6 +1015,19 @@ struct ContentView: View {
             width: size.width,
             height: size.height
         )
+    }
+}
+
+private extension ARHandDepthSource {
+    var demoTitle: String {
+        switch self {
+        case .sceneDepth:
+            "Raw LiDAR"
+        case .smoothedSceneDepth:
+            "Smooth LiDAR"
+        case .personSegmentationWithDepth:
+            "Person"
+        }
     }
 }
 

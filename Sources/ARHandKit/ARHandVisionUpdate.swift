@@ -88,12 +88,12 @@ public enum ARHandDetectionState: Sendable, Equatable {
 /// One AR frame containing raw inputs and single-frame 3D results.
 public struct ARHandVisionUpdate: Sendable {
     public let frame: ARHandFrameMetadata
-    /// A package-owned copy of the selected scene-depth and confidence maps.
+    /// A package-owned copy of the selected depth and optional confidence maps.
     public let depthFrame: ARHandDepthFrame?
     public let detectionState: ARHandDetectionState
     public let hands: [ARHandPoseObservation]
-    /// Person-masked environment-depth projections for this frame. This is
-    /// empty while the person mask or depth map is unavailable.
+    /// Source-appropriate person-depth projections for this frame. This is
+    /// empty while the selected depth or its required separate mask is absent.
     public let projectedHands: [ARHandPose3D]
 
     /// Time spent performing the Vision request, in seconds.

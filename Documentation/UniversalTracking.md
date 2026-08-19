@@ -38,9 +38,12 @@ detector result.
 
 `positionSource` explains the spatial value instead of forcing callers to infer
 it from which fields happen to be present. `depth` describes the synchronized
-Human Stencil sample at the 2D landmark. For MediaPipe reprojection, that sample
-supports the shared metric scale but the final joint is not snapped to the
-sampled skin surface.
+person-depth sample at the 2D landmark. That sample may originate from
+`.sceneDepth`, `.smoothedSceneDepth`, or `.personSegmentationWithDepth`, as
+recorded by `depthFrame.source`. LiDAR sources use a separate person mask;
+Person mode directly samples ARKit's already-segmented depth. For MediaPipe
+reprojection, the sample supports the shared metric scale but the final joint
+is not snapped to the sampled skin surface.
 
 ## Hand identity and transforms
 

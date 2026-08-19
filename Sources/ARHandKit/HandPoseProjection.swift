@@ -15,7 +15,7 @@ public struct ARHandPixelCoordinate: Sendable, Equatable, Hashable {
 /// Person-masked scene depth sampled at one native camera-image point.
 ///
 /// This value is independent of Vision and can support alternative 2D
-/// landmark providers while preserving ARHandKit's stencil sampling rule.
+/// landmark providers while preserving ARHandKit's person-depth sampling rule.
 public struct ARHandHumanStencilSample: Sendable, Equatable {
     public let cameraNormalizedPoint: SIMD2<Float>
     public let cameraImagePoint: SIMD2<Float>
@@ -121,7 +121,7 @@ public struct ARHandPose3D: Sendable, Equatable {
     }
 }
 
-/// Shared coordinate and camera-projection math for the stencil pipeline.
+/// Shared coordinate and camera-projection math for the person-depth pipeline.
 enum ARHandProjectionMath {
     /// Converts Vision's lower-left-origin coordinates in the oriented image
     /// back into upper-left-origin coordinates in ARKit's native camera image.

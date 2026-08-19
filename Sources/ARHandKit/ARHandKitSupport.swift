@@ -11,6 +11,9 @@ public struct ARHandKitSupport: Sendable, Equatable {
     /// Whether the device can provide temporally smoothed LiDAR scene depth.
     public let supportsSmoothedSceneDepth: Bool
 
+    /// Whether ARKit can estimate depth for pixels classified as a person.
+    public let supportsPersonSegmentationWithDepth: Bool
+
     /// Whether ARKit can provide its per-pixel person segmentation mask.
     public let supportsPersonSegmentation: Bool
 
@@ -18,11 +21,14 @@ public struct ARHandKitSupport: Sendable, Equatable {
         supportsWorldTracking: Bool,
         supportsSceneDepth: Bool,
         supportsSmoothedSceneDepth: Bool,
+        supportsPersonSegmentationWithDepth: Bool = false,
         supportsPersonSegmentation: Bool = false
     ) {
         self.supportsWorldTracking = supportsWorldTracking
         self.supportsSceneDepth = supportsSceneDepth
         self.supportsSmoothedSceneDepth = supportsSmoothedSceneDepth
+        self.supportsPersonSegmentationWithDepth =
+            supportsPersonSegmentationWithDepth
         self.supportsPersonSegmentation = supportsPersonSegmentation
     }
 
@@ -36,6 +42,10 @@ public struct ARHandKitSupport: Sendable, Equatable {
             supportsSmoothedSceneDepth: ARWorldTrackingConfiguration.supportsFrameSemantics(
                 .smoothedSceneDepth
             ),
+            supportsPersonSegmentationWithDepth:
+                ARWorldTrackingConfiguration.supportsFrameSemantics(
+                    .personSegmentationWithDepth
+                ),
             supportsPersonSegmentation: ARWorldTrackingConfiguration.supportsFrameSemantics(
                 .personSegmentation
             )
@@ -49,6 +59,8 @@ public struct ARHandKitSupport: Sendable, Equatable {
             supportsSceneDepth
         case .smoothedSceneDepth:
             supportsSmoothedSceneDepth
+        case .personSegmentationWithDepth:
+            supportsPersonSegmentationWithDepth
         }
     }
 }

@@ -5,11 +5,14 @@ import XCTest
 @testable import ARHandKit
 
 final class ARHandKitTests: XCTestCase {
-    func testDefaultConfigurationUsesHumanStencilWithSmoothedDepth() {
+    func testDefaultConfigurationUsesPersonSegmentationWithDepth() {
         let configuration = ARHandVisionConfiguration()
 
         XCTAssertEqual(configuration.maximumHandCount, 1)
-        XCTAssertEqual(configuration.depthSource, .smoothedSceneDepth)
+        XCTAssertEqual(
+            configuration.depthSource,
+            .personSegmentationWithDepth
+        )
         XCTAssertEqual(configuration.humanStencil.neighborhoodRadius, 5)
         XCTAssertEqual(configuration.humanStencil.foregroundDepthBand, 0.1)
     }
@@ -55,6 +58,19 @@ final class ARHandKitTests: XCTestCase {
             configuration.visionConfiguration.depthSource,
             .sceneDepth
         )
+    }
+
+    func testPersonDepthUsesApplePersonSegmentationWithDepthSemantics() {
+        XCTAssertEqual(
+            ARHandDepthSource.personSegmentationWithDepth
+                .requiredFrameSemantics,
+            .personSegmentationWithDepth
+        )
+        XCTAssertFalse(
+            ARHandDepthSource.personSegmentationWithDepth
+                .providesConfidenceMap
+        )
+        XCTAssertTrue(ARHandDepthSource.sceneDepth.providesConfidenceMap)
     }
 
     func testProviderConfigurationReportsBackendAndTrackingMode() {
@@ -203,11 +219,13 @@ final class ARHandKitTests: XCTestCase {
         let support = ARHandKitSupport(
             supportsWorldTracking: true,
             supportsSceneDepth: true,
-            supportsSmoothedSceneDepth: false
+            supportsSmoothedSceneDepth: false,
+            supportsPersonSegmentationWithDepth: true
         )
 
         XCTAssertTrue(support.supports(.sceneDepth))
         XCTAssertFalse(support.supports(.smoothedSceneDepth))
+        XCTAssertTrue(support.supports(.personSegmentationWithDepth))
     }
 
     func testHumanStencilUnavailableErrorExplainsRequirements() {
@@ -215,8 +233,17 @@ final class ARHandKitTests: XCTestCase {
             .humanStencilUnavailable(.sceneDepth)
             .localizedDescription
 
-        XCTAssertTrue(message.contains("LiDAR-capable device"))
+        XCTAssertTrue(message.contains("requires LiDAR"))
         XCTAssertTrue(message.contains("person segmentation"))
+    }
+
+    func testPersonDepthErrorExplainsItsOwnRequirement() {
+        let message = ARHandKitError
+            .humanStencilUnavailable(.personSegmentationWithDepth)
+            .localizedDescription
+
+        XCTAssertFalse(message.contains("LiDAR"))
+        XCTAssertTrue(message.contains("person segmentation with depth"))
     }
 
     func testDepthMapValidatesDimensionsAndSamplesMeters() throws {
@@ -411,7 +438,7 @@ final class ARHandKitTests: XCTestCase {
         XCTAssertEqual(selection.depthConfidence, .low)
     }
 
-    func testHumanStencilSamplerRequiresPersonMask() throws {
+    func testLiDARSamplerRequiresPersonMask() throws {
         let frame = try makeDepthFrame(
             size: ARHandPixelSize(width: 1, height: 1),
             depths: [0.5],
@@ -425,6 +452,40 @@ final class ARHandKitTests: XCTestCase {
                 configuration: .init()
             )
         )
+    }
+
+    func testPersonDepthSamplerDoesNotRequireSeparateMask() throws {
+        let size = ARHandPixelSize(width: 3, height: 3)
+        let depthMap = try XCTUnwrap(
+            ARHandDepthMap(
+                size: size,
+                values: [
+                    .nan, .nan, .nan,
+                    .nan, 0.50, 0.54,
+                    .nan, 0.72, .nan,
+                ]
+            )
+        )
+        let frame = ARHandDepthFrame(
+            source: .personSegmentationWithDepth,
+            depthMap: depthMap,
+            confidenceMap: nil
+        )
+
+        let selection = try XCTUnwrap(
+            ARHandHumanStencilSampler.select(
+                around: ARHandPixelCoordinate(x: 1, y: 1),
+                depthFrame: frame,
+                configuration: .init(
+                    neighborhoodRadius: 1,
+                    foregroundDepthBand: 0.1
+                )
+            )
+        )
+
+        XCTAssertEqual(selection.depthInMeters, 0.52, accuracy: 0.001)
+        XCTAssertEqual(selection.sampleCount, 2)
+        XCTAssertNil(selection.depthConfidence)
     }
 
     func testHumanStencilProjectionProducesWorldPosition() throws {

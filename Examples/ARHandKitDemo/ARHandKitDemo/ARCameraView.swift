@@ -178,7 +178,7 @@ extension ARCameraView {
             configuration: ARHandVisionConfiguration
         ) {
             do {
-                // Both backends need the same ARKit depth and person-mask
+                // Both backends use the same selected ARKit person-depth
                 // semantics. Only the landmark detector changes.
                 let sessionConfiguration = try configuration
                     .makeARWorldTrackingConfiguration()

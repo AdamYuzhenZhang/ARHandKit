@@ -13,12 +13,13 @@ public enum ARHandTrackingBackend: String, Sendable, CaseIterable, Identifiable 
 
 /// The detector and spatial-localization strategy used for one result.
 public enum ARHandTrackingMode: String, Sendable, CaseIterable {
-    /// Apple's Vision landmarks projected independently with person-masked
-    /// ARKit scene depth.
+    /// Apple's Vision landmarks projected independently with the selected
+    /// ARKit person-depth source.
     case visionHumanStencil
 
     /// MediaPipe's coherent hand-local geometry aligned by calibrated 2D
-    /// reprojection, with Human Stencil depth used to recover metric scale.
+    /// reprojection, with synchronized person depth used to recover metric
+    /// scale.
     case mediaPipeReprojection
 
     public var backend: ARHandTrackingBackend {
@@ -33,7 +34,7 @@ public enum ARHandTrackingMode: String, Sendable, CaseIterable {
 
 /// How the camera/world position of a universal joint was obtained.
 public enum ARHandJointPositionSource: String, Sendable, Equatable {
-    /// A 2D landmark independently unprojected onto person-masked scene depth.
+    /// A 2D landmark independently unprojected onto the selected person depth.
     case humanStencilDepth
 
     /// A MediaPipe model joint transformed by calibrated 2D reprojection and

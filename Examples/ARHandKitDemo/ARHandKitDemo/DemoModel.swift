@@ -36,7 +36,7 @@ final class DemoModel: ObservableObject {
     init(
         configuration: ARHandVisionConfiguration = .init(
             maximumHandCount: 2,
-            depthSource: .smoothedSceneDepth
+            depthSource: .personSegmentationWithDepth
         ),
         mediaPipeConfiguration: ARHandMediaPipeConfiguration? = nil
     ) {
